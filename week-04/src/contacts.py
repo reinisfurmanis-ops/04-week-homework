@@ -1,24 +1,37 @@
-import json
-import sys
-import os
+import json  # JSON serializācijai (Python objekts → JSON fails)
+import sys   # Komandrindas argumentu (sys.argv) nolasīšanai
+import os    # Faila eksistences pārbaudei
 
-CONTACTS_FILE = 'contacts.json'
+CONTACTS_FILE = "contacts.json"  # Fails, kur glabājas visi kontakti
+
 
 def load_contacts():
-    if not os.path.exists(CONTACTS_FILE):
+    """Nolasa kontaktus no JSON faila. Ja fails neeksistē vai ir tukšs/sabojāts, atgriež []"""
+    if not os.path.exists(CONTACTS_FILE):  # Ja fails vēl nav izveidots
         return []
-    with open(CONTACTS_FILE, 'r') as f:
-        return json.load(f)
-    
+
+    try:
+        with open(CONTACTS_FILE, "r", encoding="utf-8") as f:  # Atver failu lasīšanai
+            content = f.read().strip()  # Nolasa saturu un noņem tukšās atstarpes
+            if not content:  # Ja fails ir tukšs
+                return []
+            return json.loads(content)  # Pārvērš JSON tekstu Python sarakstā
+    except (json.JSONDecodeError, OSError):
+        return []  # Ja fails sabojāts vai nevar nolasīt, atgriež []
+
+
 def save_contacts(contacts):
-    with open(CONTACTS_FILE, 'w') as f:
-        json.dump(contacts, f, indent=2, ensure_ascii=False)
-                  
-def add_contacts(name: str, phone: str) -> None:
-    contacts = load_contacts()
-    contacts.append({"name": name, "phone": phone})
-    save_contacts(contacts)
-    print (f"Piecienots: {name} ({phone})")
+    """Saglabā kontaktu sarakstu JSON failā."""
+    with open(CONTACTS_FILE, "w", encoding="utf-8") as f:  # Atver failu rakstīšanai
+        json.dump(contacts, f, indent=2, ensure_ascii=False)  # Saglabā sarakstu JSON formātā
+
+
+def add_contact(name: str, phone: str) -> None:
+    contacts = load_contacts()  # Ielādē esošos kontaktus
+    contacts.append({"name": name, "phone": phone})  # Pievieno jaunu vārdnīcu sarakstam
+    save_contacts(contacts)  # Saglabā atjaunoto sarakstu failā
+    print(f"✓ Pievienots: {name} ({phone})")
+
 
 def list_contacts() -> None:
     contacts = load_contacts()
@@ -26,8 +39,10 @@ def list_contacts() -> None:
     if not contacts:
         print("Nav neviena kontakta.")
         return
+
     for i, c in enumerate(contacts, start=1):
         print(f"{i}. {c.get('name', '')} — {c.get('phone', '')}")
+
 
 def search_contacts(query: str) -> None:
     contacts = load_contacts()
