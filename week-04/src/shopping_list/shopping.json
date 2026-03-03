@@ -1,6 +1,12 @@
 [
   {
-    "name": "Maize",
-    "price": 1.2
+    "name": "Avokado",
+    "qty": 4,
+    "price": 1.8
+  },
+  {
+    "name": "Avokado",
+    "qty": 2,
+    "price": 1.8
   }
 ]
